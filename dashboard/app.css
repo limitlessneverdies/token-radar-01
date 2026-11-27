@@ -650,3 +650,10 @@ table.mini tr:last-child td { border-bottom: 0; }
   .formula-line > b { display: none; }
   .facts-grid, .cal-numbers { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- AI explainer (Global AI Builder's Challenge) ---------- */
+#explainer p { max-width: 80ch; }
+.ai-box { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+.ai-box label { display: inline-block; margin: 4px 8px 4px 0; font-size: 13px; }
+.ai-box input { padding: 6px; background: var(--panel-2); border: 1px solid var(--line-2); color: var(--ink); border-radius: 6px; }
+

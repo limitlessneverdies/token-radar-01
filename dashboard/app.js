@@ -281,12 +281,53 @@
       '<section class="card farm"><div class="farm-head"><div><p class="eyebrow">Farm plan</p><h3>Six steps, from the row’s own record</h3></div><span class="pill ghost">capital by TVL · hold by age · action by category</span></div>' +
         '<ol>' + row.farm_steps.map(function (step) { return '<li>' + esc(step) + '</li>'; }).join('') + '</ol>' +
       '</section>' +
+      '<section class="card explainer"><p class="eyebrow">AI explainer</p>' +
+      '<p><button type="button" class="btn" id="explain-btn">Explain in plain English</button> ' +
+      '<span class="muted small">Instant, works offline — reads this row only, no network, no key.</span></p>' +
+      '<div id="explainer" aria-live="polite"></div>' +
+      '<details class="ai-box"><summary>Live AI (optional)</summary>' +
+      '<p class="muted small">Ask your own OpenAI-compatible model to rewrite the same facts. Endpoint, key and model are saved only in this browser (localStorage) — never in the repo. Leave blank to skip; the instant explanation above always works.</p>' +
+      '<label>Endpoint <input id="ai-endpoint" type="url" placeholder="https://deepai.limitless.indevs.in/v1" size="40"></label> ' +
+      '<label>Model <input id="ai-model" type="text" value="glm-5.3-flash" size="16"></label> ' +
+      '<label>API key <input id="ai-key" type="password" placeholder="your key, stays in this browser" size="24"></label> ' +
+      '<button type="button" class="btn" id="ai-btn">Ask AI</button>' +
+      '<p class="muted small" id="ai-status"></p></details></section>' +
       '<section class="card market"><p class="eyebrow">Same-category market check</p>' + marketRows + '</section>' +
       '<nav class="row-nav" aria-label="Adjacent ranks">' +
         (prev ? '<a class="btn" href="#detail/' + encodeURIComponent(prev.slug) + '">← #' + prev.rank + ' ' + esc(prev.name) + '</a>' : '<span></span>') +
         '<a class="btn ghost" href="#board">Back to the board</a>' +
         (next ? '<a class="btn" href="#detail/' + encodeURIComponent(next.slug) + '">#' + next.rank + ' ' + esc(next.name) + ' →</a>' : '<span></span>') +
       '</nav>';
+  var ex = window.TokenRadarExplainer;
+  if (ex) {
+    document.getElementById('explain-btn').addEventListener('click', function () {
+      document.getElementById('explainer').innerHTML = ex.explainProtocol(row);
+    });
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem('token-radar-ai') || 'null'); } catch (e) { saved = null; }
+    if (saved) {
+      document.getElementById('ai-endpoint').value = saved.endpoint || '';
+      document.getElementById('ai-model').value = saved.model || 'glm-5.3-flash';
+      document.getElementById('ai-key').value = saved.apiKey || '';
+    }
+    document.getElementById('ai-btn').addEventListener('click', function () {
+      var settings = {
+        endpoint: document.getElementById('ai-endpoint').value.trim(),
+        model: document.getElementById('ai-model').value.trim() || 'glm-5.3-flash',
+        apiKey: document.getElementById('ai-key').value
+      };
+      var statusEl = document.getElementById('ai-status');
+      if (!settings.endpoint || !settings.apiKey) { statusEl.textContent = 'Fill in the endpoint and your API key first — or just use the instant explanation above.'; return; }
+      try { localStorage.setItem('token-radar-ai', JSON.stringify(settings)); } catch (e) { /* private mode */ }
+      statusEl.textContent = 'Asking the model…';
+      ex.fetchAIExplanation(row, settings).then(function (text) {
+        document.getElementById('explainer').innerHTML = '<p><strong>Live AI:</strong></p><p>' + ex.esc(text) + '</p>';
+        statusEl.textContent = 'Answered by ' + settings.model + '.';
+      }).catch(function (err) {
+        statusEl.textContent = 'Live AI failed (' + err.message + ') — the instant explanation above still works.';
+      });
+    });
+  }
   }
 
   // ---- filter ------------------------------------------------------------
