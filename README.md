@@ -10,6 +10,8 @@ The base multiple is calibrated per category from the snapshot itself: the media
 
 The board covers the whole watchlist and the largest pre-token subjects below the floor. It deliberately leaves out wrapped, staked, bridged and versioned products (WBTC, Binance staked ETH, USDT0 and the like), because those are not protocols still waiting on a launch of their own.
 
+Built by [Bishowdeep Bhusal](https://bishowdeepbhusal.com.np) — see the [portfolio](https://bishowdeepbhusal.com.np/) for more of his work.
+
 ## The dashboard
 
 Four views share one static page:
